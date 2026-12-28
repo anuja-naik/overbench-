@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>OverBench • PCB diagnostics</title>
+<style>
+*{box-sizing:border-box}body{--bg:#0b1017;--panel:#131c27;--line:#293646;--ink:#edf5ff;--sub:#9cadc2;--a:#58e3cc;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui;margin:auto;max-width:1440px;padding:3vw}
+.light{--bg:#f3f6fa;--panel:white;--ink:#14283c;--line:#d7e0eb;--sub:#51667b;--a:#007869}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}strong{font-size:24px;letter-spacing:-1px}b,small{color:var(--a)}small{letter-spacing:1.6px;font-weight:700}nav{margin:25px 0;border-bottom:1px solid var(--line);padding-bottom:15px}
+button,select,input{padding:10px 14px;border-radius:8px;color:inherit;background:var(--panel);border:1px solid var(--line);font:inherit;max-width:100%}button,select{cursor:pointer}button:hover,.active{color:var(--a);border-color:var(--a)}.primary{background:var(--a);color:var(--bg)!important;font-weight:650}
+main{display:grid;grid-template-columns:2fr minmax(290px,1fr);gap:18px}
+section,aside{background:var(--panel);border:1px solid var(--line);padding:22px;border-radius:16px;min-width:0}
+h2,h3{margin:6px 0 15px}p,label,footer{color:var(--sub)}footer{margin-top:20px}canvas,svg{width:100%;display:block}canvas{background:#111d29;border-radius:10px;cursor:crosshair;margin-bottom:14px}
+article{padding:12px 0;border-top:1px solid var(--line)}output{display:block;font:600 36px monospace;margin:18px 0}input[type=number]{width:115px}input[type=range]{accent-color:var(--a)}#notice{color:var(--a)}.warn{color:#e38342}
+@media(max-width:850px){main{display:block}aside{margin-top:14px}section,aside{padding:14px}}
+</style>
+<header><strong><b>◈</b> OverBench</strong><div class=row><select aria-label="Board profile" id=board><option>ESP32 DevKit V1</option><option>Arduino Uno R3</option><option>STM32 Blue Pill</option></select><button id=theme>Light / Dark</button></div></header>
+<nav></nav><main><section id=work></section><aside id=side></aside></main>
+<footer><span id=notice></span> Local workspace · Camera stays on this device · Illustrative models only</footer>
+<video hidden muted playsinline></video>
+<script src="app.js"></script></html>
