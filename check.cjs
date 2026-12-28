@@ -1,5 +1,6 @@
-const assert=require('assert'),localStorage={},el={value:'ESP32',selectedIndex:0,append(){}}
-const outEl={},document={querySelector:s=>s==='output'?outEl:el,createElement:()=>({}),querySelectorAll:()=>[],body:{}}
+const icons={},dummy=()=>({setAttribute(){},dataset:{}})
+const assert=require('assert'),localStorage={},el={value:'ESP32',selectedIndex:0,append(){},insertAdjacentHTML(){}}
+const outEl={},document={querySelector:s=>s==='output'?outEl:el,createElement:dummy,querySelectorAll:()=>[],body:{}}
 eval(require('fs').readFileSync('app.js','utf8').split('\nrender()\n')[0]+`
 source='Demo';el.checked=true;record();assert.equal(historyLog[0].result,'Outside range')
 source='Manual';el.valueAsNumber=3.3;record();assert.equal(historyLog[0].result,'Within range')

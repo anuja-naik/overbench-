@@ -12,8 +12,8 @@ Open http://127.0.0.1:8000 in desktop Chrome. Keep the terminal running.
 
 ## Two-minute demo
 1. Choose Arduino Uno R3 and Demo. Record a normal reading, then enable low voltage and record again.
-2. Open Health check and select the second rail. Switch back to Live bench. Start the camera and click a verified pad. A phone must already appear as the default webcam. Keep the camera fixed. Tracking uses the centroid of red pixels and fails with other red objects.
-3. Rotate the reference model in 3D board. Change R1 in Simulator and observe the ideal RC response.
+2. Open Health check and select the second rail. Switch back to Live inspection. Start the camera and click a verified pad. A phone must already appear as the default webcam. Keep the camera fixed. Tracking uses the centroid of red pixels and fails with other red objects.
+3. Rotate the reference model in 3D explorer. Change R1 in Simulation lab and observe the ideal RC response.
 4. Compare the saved samples in Reports and export JSON. History is browser-local, grouped by board type and source across sessions. Clear site data to reset. Theme is saved locally.
 
 ## Instrument interface
@@ -31,4 +31,7 @@ python test.py
 The browser test uses a fake camera. Physical hardware validation is separate.
 
 ## Scope
-The three profiles use illustrative geometry and example ±5% voltage windows. A passing reading says nothing about overall functionality. No automatic pin identification, schematic recovery, photogrammetry, ML fault classifier, repair verification or general circuit editor yet. Simulator covers one RC divider topology.
+The three profiles use illustrative geometry and example ±5% voltage windows. A passing reading says nothing about overall functionality. No automatic pin identification, schematic recovery, photogrammetry, ML fault classifier, repair verification or general circuit editor yet. Simulation lab covers one RC divider topology.
+
+## Dashboard
+Use the left sidebar for all nine views. The moon button switches themes. The schematic is conceptual, and diagnostics and repair guidance are rule-based. Camera-off previews are drawings. Icons from Lucide (license in icons.js).

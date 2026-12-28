@@ -16,20 +16,28 @@ with sync_playwright() as p:
     tab.check('#fault')
     tab.click('#save')
     assert 'Outside' in tab.inner_text('#result')
-    tab.click('text=3D board')
+    tab.click('text=3D explorer')
     tab.wait_for_timeout(200)
     tab.click('text=Health check')
     tab.select_option('#board',index=1)
     tab.select_option('#source','Manual')
+    tab.click("#open")
     tab.fill('#manual','5')
     tab.click('#save')
     assert 'Within' in tab.inner_text('#result')
-    tab.click('text=Simulator')
+    tab.click('text=Simulation lab')
     assert '3.333' in tab.inner_text('output')
-    tab.click('text=Reports')
+    tab.click('nav button[data-page="4"]')
     assert tab.inner_text('output')=='2'
     tab.click('#theme')
     tab.reload()
-    assert tab.locator('body.light').count()==1
+    assert tab.locator('body.dark').count()==1
+    for width,height in [(1280,800),(900,740),(390,844)]:
+        tab.set_viewport_size(dict(width=width,height=height))
+        for mode in range(2):
+            tab.click("#theme")
+            for button in tab.locator("nav button").all():
+                button.click()
+                assert tab.evaluate("document.body.scrollWidth <= innerWidth"),button.inner_text()
     assert not errors, errors
     print('Passed')
