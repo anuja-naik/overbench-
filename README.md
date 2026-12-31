@@ -22,7 +22,7 @@ Manual accepts meter entries. USB expects one JSON object per line at 115200 bau
 Probe/Probe.ino is an uncompiled experimental Arduino sketch for a separate classic ESP32 measurement unit. It assumes a 3:1 input divider and calibrated ADC. No input protection or isolation is provided. Do not connect to a target until a lab supervisor has reviewed and validated the front end against a reference meter. Never use on mains. Use Demo for evaluation.
 
 ## Tests
-Run `node check.cjs` for mocked logic checks. For the browser smoke test use a Python virtual environment and run:
+Run `node check.cjs` for 11 pure engine logic checks. For the browser smoke test use a Python virtual environment and run:
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
@@ -31,7 +31,7 @@ python test.py
 The browser test uses a fake camera. Physical hardware validation is separate.
 
 ## Scope
-The three profiles use illustrative geometry and example ±5% voltage windows. A passing reading says nothing about overall functionality. No automatic pin identification, schematic recovery, photogrammetry, ML fault classifier, repair verification or general circuit editor yet. Simulation lab covers one RC divider topology.
+The three profiles use illustrative geometry and example ±5% voltage windows. A passing reading says nothing about overall functionality. No automatic pin identification, schematic recovery, photogrammetry, ML fault classifier, repair verification or general circuit editor yet. Simulation lab covers three ideal models: loaded RC divider, series resistors and RC low-pass. These are analytical models, not SPICE.
 
 ## Dashboard
 Use the left sidebar for all nine views. The moon button switches themes. The schematic is conceptual, and diagnostics and repair guidance are rule-based. Camera-off previews are drawings. Icons from Lucide (license in icons.js).

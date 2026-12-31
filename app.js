@@ -4,8 +4,8 @@ const tabs=['Live inspection','3D explorer','Health check','Simulation lab','Rep
 const symbols=['camera','box','activity','flask-conical','file-text','layers','workflow','search','wrench']
 const descriptions=['Real-time board inspection with manual targets and guided measurements.','Rotate the reference board and inspect power rails. Illustrative geometry only.','Review recorded power rails for the selected source.','Explore an ideal RC divider and its step response.','Local readings from all boards and sources.','Choose the board on your workbench.','Functional power diagram • Verify wiring against the manufacturer drawing.','Compare saved checks against a ±5% demonstration window.','Review the latest result before repeating your test.']
 let page=0,stream,target,source='Demo',last,stamp=0,port,reader,angle=28,tilt=34
-const historyLog=JSON.parse(localStorage.obLog||'[]')
-const profile=()=>board.selectedIndex===1?[5,3.3]:[3.3]
+const historyLog=(()=>{try{const x=JSON.parse(localStorage.obLog||'[]');return Array.isArray(x)?x.filter(y=>y&&Object.keys(Bench.boards).includes(y.board)&&['Demo','Manual','USB'].includes(y.source)&&Number.isFinite(y.volts)&&Number.isFinite(y.expected)&&['Within range','Outside range'].includes(y.result)&&Number.isFinite(Date.parse(y.time))):[]}catch{return []}})()
+const profile=()=>Bench.boards[board.value]?.map(x=>x.v)||[3.3]
 let step=0
 const rail=()=>profile()[step]
 const note=t=>$('#notice').textContent=t+' · '
@@ -39,7 +39,7 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.className=+b.dataset.page===page?'active':'')
  $('#heading').innerHTML=icons[symbols[page]]+'<div><h2>'+(['Live AR Inspection','3D PCB Explorer'][page]||tabs[page])+'</h2><p>'+descriptions[page]+'</p></div>'
  work.innerHTML=side.innerHTML=$('#meters').innerHTML=''
- if(page===3)return simulator()
+ if(page===3)return simulatorV2()
  if(page===4)return reports()
  if(page===5){
   work.innerHTML=box('Supported profiles',Array.from(board.options,(o,i)=>'<article>'+o.text+'<button data-board="'+i+'">'+(i===board.selectedIndex?'Open current':'Select board')+'</button></article>').join(''))
@@ -66,10 +66,10 @@ function render(){
   }}
  }else if(page===0){
   work.insertAdjacentHTML('beforeend','<div class=tools><button id=cam>'+icons.camera+(stream?'Stop camera':'Start camera')+'</button><button id=clear>Clear target</button><label><input id=red type=checkbox>Track red marker</label></div>')
-  $('#cam').onclick=async()=>{if(stream)stopCamera();else await startCamera();if(stream||!video.srcObject&&$('.tag'))$('.tag').textContent=stream?'Camera on · Click a verified pad':'Illustration · Camera off'}
+  $('#cam').onclick=async()=>{if(stream)stopCamera();else await startCamera();if($('.tag'))$('.tag').textContent=stream?'Camera on · Click a verified pad':'Illustration · Camera off';if($('#cam'))$('#cam').innerHTML=icons.camera+(stream?'Stop camera':'Start camera')}
   $('#clear').onclick=()=>target=null
   const steps=['Confirm board revision','Inspect for visible damage','Check regulator output','Review recorded readings','Open test report']
-  side.innerHTML=box(icons['clipboard-check']+' Guided test','<progress max=5 value=3></progress>'+steps.map((x,i)=>'<button class="step '+(i===2?'picked':'')+'">'+icons[i===2?'circle-dot':'circle']+x+'</button>').join(''))+
+  side.innerHTML=box(icons['clipboard-check']+' Guided test','<progress max=5 value='+ (1+profile().filter(v=>latest(v)).length) +'></progress>'+steps.map((x,i)=>'<button class="step '+(i===2?'picked':'')+'">'+icons[i===2?'circle-dot':'circle']+x+'</button>').join(''))+
    box('Check regulator output',(profile().length>1?pick:'')+'<p>Confirm the '+rail()+' V rail label and ground reference on your board.</p>'+metric('Expected',fmt(rail()))+'<div class="metric">Measured<output>—</output></div>'+
    (source==='USB'?'<button id=usb>'+(port?'Disconnect':'Connect ESP32')+'</button>':source==='Manual'?'<input id=manual type=number placeholder=Volts step=.01 aria-label=Volts>':'<label>Simulate low voltage<input id=fault type=checkbox></label>')+
    '<button class=primary id=save>'+icons.camera+' Capture reading</button><p id=result></p>')
@@ -78,9 +78,9 @@ function render(){
   $('#save').onclick=record
   $('#meters').innerHTML='<h3>'+icons.activity+(source==='Demo'?'Demo readings':'Measurement summary')+'</h3><div class=tiles>'+[rail()+' V rail','Lower limit','Upper limit','Last saved'].map((n,i)=>'<div class=tile>'+n+'<b>'+fmt([undefined,rail()*.95,rail()*1.05,latest(rail())?.volts][i])+'</b></div>').join('')+'</div>'
  }else{
-  const bad=profile().some(v=>latest(v)?.result==='Outside range')
+  const bad=profile().some(v=>latest(v)?.result==='Outside range'); const done=profile().filter(v=>latest(v)).length
   work.innerHTML=box(board.value,page===6?'<div class="row">USB input → Power regulation → '+profile().map(fmt).join(' / ')+'</div><p>Concept only. Common return · GND</p>':profile().map(v=>'<article>'+fmt(v)+' rail<b>'+fmt(latest(v)?.volts)+'</b>'+(latest(v)?.result||'Untested')+'</article>').join(''))
-  side.innerHTML=box(source+' · Next check',pick+'<p>'+(bad?'Verify the meter, supply and reference point. Repeat before suspecting a component.':'Check each rail and verify board function separately. Voltage alone cannot establish board health.')+'</p><button id=open class=primary>Open live inspection</button>')
+  side.innerHTML=box(source+' · Test coverage',pick+metric('Rails recorded',done+' / '+profile().length)+metric('Status',bad?'Investigate':done===profile().length?'Rails checked':'Incomplete')+'<p>'+Bench.diagnose(latest(rail())?.volts,rail())+'</p><button id=open class=primary>Open live inspection</button>'); if(page===7||page===8){work.innerHTML+=box(page===7?'Diagnostic hypotheses':'Safe repair workflow',Bench.boards[board.value].map(p=>'<article><b>'+p.id+' · '+p.description+'</b><p>'+Bench.diagnose(latest(p.v)?.volts,p.v)+'</p></article>').join('')+(page===8?'<p>Power off before continuity checks or soldering. Confirm the fault with independent measurements, then repeat the original test after repair. Do not replace parts based on a voltage check alone.</p>':''))}
   $('#open').onclick=()=>go(0)
  }
  if($('#rail'))$('#rail').onchange=e=>{step=e.target.selectedIndex;target=null;render()}
@@ -93,7 +93,7 @@ function reading(){
 function record(){
  let volts=reading()
  if(!Number.isFinite(volts)||volts<0||volts>6)return note('Enter a valid reading or reconnect')
- const result=Math.abs(volts-rail())<=rail()*.05+1e-9?'Within range':'Outside range'
+ const result=Bench.classify(volts,rail())
  historyLog.unshift({time:new Date().toISOString(),board:board.value,source,expected:rail(),volts,result})
  localStorage.obLog=JSON.stringify(historyLog)
  render()
@@ -258,6 +258,18 @@ function simulator(){
   g.stroke()
  }
  side.oninput()
+}
+function simulatorV2(){
+ side.innerHTML='<small>IDEAL CIRCUIT MODEL</small><label>Topology<select id=topology><option value=divider>Loaded RC divider</option><option value=series>Series resistors</option><option value=rc>RC low-pass</option></select></label>'+['Input V','R1 kΩ','R2 kΩ','C µF'].map((x,i)=>'<p><label>'+x+' <input type=number step=any value='+[5,10,20,10][i]+'></label></p>').join('')+'<output></output>';
+ work.innerHTML='<div class=box><h3 id=diagram></h3><canvas width=800 height=420 style="width:100%;height:auto"></canvas><p id=detail></p></div>';
+ side.oninput=()=>{
+ const k=$('#topology').value, values=Array.from(side.querySelectorAll('input'),e=>e.valueAsNumber),g=$('canvas').getContext('2d');
+ g.clearRect(0,0,800,420);
+ $('#diagram').textContent={divider:'Vin → R1 → Vout → (R2 ∥ C) → GND',series:'Vin → R2 → Vout → R1 → GND',rc:'Vin → R1 → Vout → C → GND'}[k];
+ try{const q=Bench.simulate(k,...values);$('output').textContent=fmt(q.volts);$('#detail').textContent='Current '+q.current.toFixed(3)+' mA'+(q.tau===null?' · DC steady state':' · Time constant '+q.tau.toFixed(2)+' ms · Initially discharged');
+ g.strokeStyle='#159b89';g.lineWidth=3;g.beginPath();for(let i=0;i<=650;i++){const y=q.tau===null?1:1-Math.exp(-i/130);g.lineTo(50+i,350-290*y)}g.stroke();g.fillStyle='#159b89';g.font='17px monospace';g.fillText(fmt(q.volts),50,35);g.fillText(q.tau===null?'DC':(5*q.tau).toFixed(2)+' ms',600,390);
+ }catch{$('output').textContent='Invalid inputs';$('#detail').textContent='Use positive R and C values, and input from 0–60 V (simulation only).'}
+ };side.oninput();
 }
 render()
 setInterval(()=>{
